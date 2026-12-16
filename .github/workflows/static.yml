@@ -1,0 +1,35 @@
+name: Publish Siberia on GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/static.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Retrieve published Godot Web build
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --max-time 240 'https://github.com/danushka1010/siberia-1998/releases/download/v0.1.0/Sibir_Za_Granyu_Tishiny_Web.zip' --output game.zip
+          mkdir site
+          unzip -q game.zip -d site
+          test -s site/index.html && test -s site/index.wasm && test -s site/index.pck
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
