@@ -38,9 +38,7 @@ jobs:
         shell: bash
         run: |
           for i in {1..12}; do
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '.total_count' | grep -Eq '^[1-9][0-9]*
-        uses: actions/deploy-pages@v4
-; then exit 0; fi
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '.total_count' | grep -Eq '^[1-9][0-9]*$'; then exit 0; fi
             sleep 5
           done
           exit 1
